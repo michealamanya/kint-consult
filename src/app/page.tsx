@@ -2,19 +2,19 @@ import {
   Hero,
   TechStrip,
   ServicesSection,
+  WorkSection,
   AccountsSpotlight,
   IndustriesSection,
-  ProcessSection,
-  InsightsSection,
+  HowWeWorkSection,
 } from "@/components/home-sections";
 import { ContactCta, JsonLd } from "@/components/ui";
 import { pageMetadata, pageSchema } from "@/lib/seo";
 
 const description =
-  "KINT Consult helps energy, petroleum and mining businesses in Uganda with Odoo ERP, Microsoft 365, cloud, reporting, market research and advisory, and runs the KINT Accounts finance platform.";
+  "KINT Consult sets up Odoo, Microsoft 365 and websites, runs the KINT Accounts finance platform, and provides research and advisory for energy and industrial companies in Uganda.";
 
 export const metadata = pageMetadata(
-  "Business Systems, Research & Advisory in Uganda",
+  "Business Systems, Research & Advisory",
   description,
   "/",
 );
@@ -26,10 +26,10 @@ export default function Home() {
       <Hero />
       <TechStrip />
       <ServicesSection />
+      <WorkSection />
       <AccountsSpotlight />
       <IndustriesSection />
-      <ProcessSection />
-      <InsightsSection />
+      <HowWeWorkSection />
       <div className="section-spacer" />
       <ContactCta />
       <JsonLd data={pageSchema("KINT Consult", "/", description)} />

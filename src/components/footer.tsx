@@ -9,9 +9,7 @@ import { Container, Arrow } from "./ui";
 import { Wordmark } from "./header";
 
 export function Footer() {
-  const explore = [...navigation, ...companyNavigation].filter(
-    (item) => !["/partners", "/careers"].includes(item.href),
-  );
+  const explore = [...navigation, ...companyNavigation];
   return (
     <footer className="site-footer">
       <Container>

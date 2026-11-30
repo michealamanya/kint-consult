@@ -6,57 +6,50 @@ import { sectorImages } from "@/data/sector-images";
 import { Arrow, Button, Container, Eyebrow } from "./ui";
 import { Icon } from "./icons";
 import { InsightList } from "./insight-list";
-import { NeuralBackground } from "./neural-background";
 
 const stagger = (index: number) => ({ "--stagger": index }) as CSSProperties;
 
 export function Hero() {
   return (
-    <section className="hero" aria-labelledby="hero-title">
-      <NeuralBackground />
+    <section className="hero hero-photo-hero" aria-labelledby="hero-title">
+      <Image
+        src={sectorImages.energy.src}
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="hero-photo"
+      />
       <Container>
-        <div className="hero-layout">
-          <div className="hero-copy">
-            <Link href="/kint-accounts" className="hero-badge">
-              <b>New</b> KINT Accounts is live
-              <Arrow />
+        <div className="hero-copy">
+          <Eyebrow light>KINT Consult · Kampala, Uganda</Eyebrow>
+          <h1 id="hero-title">
+            Business systems, research and advisory for{" "}
+            <em>Uganda’s energy and industrial companies.</em>
+          </h1>
+          <p className="hero-lead">
+            We set up Odoo, Microsoft 365 and websites, and help firms win work
+            in the oil, gas and mining supply chain.
+          </p>
+          <div className="hero-actions">
+            <Button href="/contact">Book a call</Button>
+            <Link href="#services" className="button button-ghost">
+              See our services
             </Link>
-            <h1 id="hero-title">
-              Systems and insight for <em>Africa’s industrial economy.</em>
-            </h1>
-            <p className="hero-lead">
-              KINT Consult helps energy, petroleum and mining businesses in
-              Uganda run on connected systems, from Odoo ERP and Microsoft 365
-              to cloud and reporting, and make decisions backed by sound
-              research.
-            </p>
-            <div className="hero-actions">
-              <Button href="/contact">Start a project</Button>
-              <Link href="#what-we-do" className="button button-ghost">
-                Explore services
-              </Link>
-            </div>
-            <ul className="hero-proof" aria-label="How we work">
-              <li>
-                <Icon name="check" />
-                Scope agreed before delivery
-              </li>
-              <li>
-                <Icon name="check" />
-                Research with traceable sources
-              </li>
-              <li>
-                <Icon name="check" />
-                Support after go-live
-              </li>
-            </ul>
           </div>
-          <div className="hero-visual">
-            <ProductWindow />
-            <p className="hero-visual-caption">
-              KINT Accounts dashboard. Figures are illustrative.
-            </p>
-          </div>
+          <ul className="hero-proof" aria-label="How we work">
+            <li>
+              <Icon name="check" />
+              Scope agreed before work starts
+            </li>
+            <li>
+              <Icon name="check" />A review at each milestone
+            </li>
+            <li>
+              <Icon name="check" />
+              Support after handover
+            </li>
+          </ul>
         </div>
       </Container>
     </section>
@@ -163,19 +156,14 @@ export function TechStrip() {
 
 export function ServicesSection() {
   return (
-    <section className="section" id="what-we-do">
+    <section className="section services-section" id="services">
       <Container>
         <div className="section-heading" data-reveal>
           <div>
-            <Eyebrow>What we do</Eyebrow>
+            <Eyebrow>Services</Eyebrow>
             <h2>
-              The systems and know-how to <em>run a better business.</em>
+              Three ways <em>we help.</em>
             </h2>
-            <p>
-              Two practices, one team: digital systems that connect your
-              operations, and advisory work that helps you see the market
-              clearly.
-            </p>
           </div>
           <Link href="/solutions" className="text-link">
             All services
@@ -183,40 +171,103 @@ export function ServicesSection() {
           </Link>
         </div>
         <div className="service-groups">
-          {serviceGroups.map((group) => (
-            <div key={group.id}>
-              <div className="service-group-head" data-reveal>
+          {serviceGroups.map((group, index) => (
+            <article
+              className="card service-group"
+              key={group.id}
+              data-reveal
+              style={stagger(index)}
+            >
+              <div className="card-body">
+                <span className="card-icon">
+                  <Icon name={group.slugs[0]} />
+                </span>
                 <h3>{group.title}</h3>
                 <p>{group.description}</p>
-              </div>
-              <div className="grid-3">
-                {group.slugs.map((slug, index) => {
-                  const item = solutions.find((entry) => entry.slug === slug);
-                  if (!item) return null;
-                  return (
-                    <Link
-                      href={`/solutions/${item.slug}`}
-                      className="card"
-                      key={item.slug}
-                      data-reveal
-                      style={stagger(index % 3)}
-                    >
-                      <div className="card-body">
-                        <span className="card-icon">
-                          <Icon name={item.slug} />
-                        </span>
-                        <h3>{item.title}</h3>
-                        <p>{item.description}</p>
-                        <span className="card-footer">
-                          Learn more
+                <ul>
+                  {group.slugs.map((slug) => {
+                    const item = solutions.find((entry) => entry.slug === slug);
+                    if (!item) return null;
+                    return (
+                      <li key={slug}>
+                        <Link href={`/solutions/${slug}`}>
+                          {item.title}
                           <Arrow />
-                        </span>
-                      </div>
-                    </Link>
-                  );
-                })}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
               </div>
-            </div>
+            </article>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+const work = [
+  {
+    client: "ADAL Energies",
+    summary: "Website, Microsoft 365 and Odoo.",
+    href: "https://adalenergies.com",
+    site: "adalenergies.com",
+    tags: ["Website", "Microsoft 365", "Odoo"],
+  },
+  {
+    client: "NatGas Uganda",
+    summary: "Company website.",
+    href: "https://natgasuganda.com",
+    site: "natgasuganda.com",
+    tags: ["Website"],
+  },
+];
+
+export function WorkSection() {
+  return (
+    <section className="section section-soft work-section">
+      <Container>
+        <div className="section-heading" data-reveal>
+          <div>
+            <Eyebrow>Our work</Eyebrow>
+            <h2>
+              Recent <em>projects.</em>
+            </h2>
+          </div>
+          <Link href="/projects" className="text-link">
+            How we run projects
+            <Arrow />
+          </Link>
+        </div>
+        <div className="grid-2 work-grid">
+          {work.map((item, index) => (
+            <article
+              className="card card-hover work-card"
+              key={item.client}
+              data-reveal
+              style={stagger(index)}
+            >
+              <div className="card-body">
+                <span className="work-monogram" aria-hidden="true">
+                  {item.client
+                    .split(" ")
+                    .map((word) => word[0])
+                    .join("")}
+                </span>
+                <h3>{item.client}</h3>
+                <p>{item.summary}</p>
+                <ul className="tag-list" aria-label="Delivered">
+                  {item.tags.map((tag) => (
+                    <li key={tag}>{tag}</li>
+                  ))}
+                </ul>
+                <a href={item.href} className="text-link card-footer">
+                  {item.site}
+                  <Arrow diagonal />
+                </a>
+              </div>
+            </article>
           ))}
         </div>
       </Container>
@@ -265,42 +316,11 @@ export function AccountsSpotlight() {
               </a>
             </div>
           </div>
-          <div className="grid-2" aria-label="KINT Accounts highlights">
-            {[
-              {
-                icon: "ledger",
-                title: "Built for Uganda",
-                copy: "UGX accounting with TIN and registration details on invoices and statements.",
-              },
-              {
-                icon: "lock",
-                title: "Secure by design",
-                copy: "Role-based access, approval rights and two-factor sign-in.",
-              },
-              {
-                icon: "mail",
-                title: "Microsoft 365 email",
-                copy: "Invoices and statements go out from your company mailbox.",
-              },
-              {
-                icon: "automation-reporting",
-                title: "Live reporting",
-                copy: "Balances come straight from posted entries in the ledger.",
-              },
-            ].map((item, index) => (
-              <div
-                className="spotlight-card"
-                key={item.title}
-                data-reveal
-                style={stagger(index)}
-              >
-                <span className="card-icon">
-                  <Icon name={item.icon} />
-                </span>
-                <h3>{item.title}</h3>
-                <p>{item.copy}</p>
-              </div>
-            ))}
+          <div className="spotlight-visual" data-reveal>
+            <ProductWindow />
+            <p className="hero-visual-caption">
+              KINT Accounts dashboard. Figures are illustrative.
+            </p>
           </div>
         </div>
       </Container>
@@ -317,11 +337,11 @@ const sectorTaglines: Record<string, string> = {
 
 export function IndustriesSection() {
   return (
-    <section className="section section-soft">
+    <section className="section industries-section">
       <Container>
         <div className="section-heading" data-reveal>
           <div>
-            <Eyebrow>Industries</Eyebrow>
+            <Eyebrow>Our industrial focus</Eyebrow>
             <h2>
               Built around <em>the real economy.</em>
             </h2>
@@ -331,7 +351,7 @@ export function IndustriesSection() {
             </p>
           </div>
           <Link href="/industries" className="text-link">
-            All industries
+            Explore our sectors
             <Arrow />
           </Link>
         </div>
@@ -373,40 +393,35 @@ export function IndustriesSection() {
 
 const steps = [
   {
-    title: "Discover",
-    copy: "We learn how your teams work today, the systems you use and the outcome you need.",
-  },
-  {
     title: "Scope",
-    copy: "We agree deliverables, timeline and cost in writing before any work starts.",
+    copy: "We agree the problem, the deliverables and the outcomes before work starts.",
   },
   {
     title: "Deliver",
-    copy: "We configure, build and migrate in short stages you review as we go.",
+    copy: "We build, research or advise, with a review at each milestone.",
   },
   {
     title: "Support",
-    copy: "We train your people, hand over clear documentation and stay on call.",
+    copy: "We train your team and stay on hand after handover.",
   },
 ];
 
-export function ProcessSection() {
+export function HowWeWorkSection() {
   return (
-    <section className="section">
+    <section className="section section-soft how-section">
       <Container>
         <div className="section-heading" data-reveal>
           <div>
             <Eyebrow>How we work</Eyebrow>
             <h2>
-              A clear path from <em>first call to go-live.</em>
+              How we <em>work.</em>
             </h2>
           </div>
           <p className="heading-description">
-            No surprises: you know what is being delivered, when, and what it
-            costs.
+            You know what is being delivered, when, and what it costs.
           </p>
         </div>
-        <ol className="process" data-reveal>
+        <ol className="process how-steps" data-reveal>
           {steps.map((step, index) => (
             <li key={step.title}>
               <span className="process-num">0{index + 1}</span>

@@ -20,19 +20,18 @@ export const company = {
 export const navigation = [
   { label: "Services", href: "/solutions" },
   { label: "Industries", href: "/industries" },
-  { label: "KINT Accounts", href: "/kint-accounts" },
+  { label: "Our work", href: "/projects" },
+  { label: "About", href: "/about" },
   { label: "Insights", href: "/insights" },
 ];
 
+// Secondary pages live in the footer. KINT Intelligence stays off the main
+// menu until it launches.
 export const companyNavigation = [
-  { label: "About", href: "/about", note: "Who we are and how we work" },
-  {
-    label: "KINT Intelligence",
-    href: "/intelligence",
-    note: "Our industrial data programme",
-  },
-  { label: "Partners", href: "/partners", note: "Collaborate with KINT" },
-  { label: "Careers", href: "/careers", note: "Work with us" },
+  { label: "KINT Accounts", href: "/kint-accounts" },
+  { label: "Partners", href: "/partners" },
+  { label: "Careers", href: "/careers" },
+  { label: "KINT Intelligence", href: "/intelligence" },
 ];
 
 /** Service groups shown on the homepage and the services page. */
@@ -40,30 +39,33 @@ export const serviceGroups = [
   {
     id: "digital",
     title: "Digital systems",
-    description:
-      "ERP, cloud and software that connect finance, operations and reporting.",
+    description: "Business systems set up, connected and supported.",
     slugs: [
       "erp-odoo",
-      "software-platforms",
       "cloud-infrastructure",
+      "software-platforms",
       "automation-reporting",
-      "cybersecurity-governance",
       "ai-data",
+      "cybersecurity-governance",
     ],
   },
   {
     id: "advisory",
-    title: "Advisory & research",
-    description:
-      "Evidence, market insight and readiness support for industrial businesses.",
+    title: "Research and advisory",
+    description: "Evidence and plans for your next commercial step.",
     slugs: [
-      "business-advisory",
       "market-opportunity",
-      "supplier-investor-readiness",
-      "local-content-compliance",
       "feasibility-research",
-      "data-registry",
+      "local-content-compliance",
+      "supplier-investor-readiness",
+      "business-advisory",
     ],
+  },
+  {
+    id: "data",
+    title: "Data and registry services",
+    description: "Organised information your team can maintain and use.",
+    slugs: ["data-registry"],
   },
 ];
 

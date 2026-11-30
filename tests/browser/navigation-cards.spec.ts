@@ -3,37 +3,33 @@ import { settle } from "./settle";
 
 test.setTimeout(90000);
 
-test("secondary pages are in the header with keyboard and mobile access", async ({
+test("main menu matches the redesign and secondary pages sit in the footer", async ({
   page,
 }) => {
   await page.goto("/");
   const header = page.locator(".site-header");
-  const more = header.getByRole("button", { name: "Company", exact: true });
-  await more.click();
-  await page.screenshot({ path: ".qa/header-more-desktop.png" });
-  for (const name of ["About", "KINT Intelligence", "Partners", "Careers"]) {
-    await expect(
-      header.getByRole("link", { name: new RegExp(`^${name}`) }),
-    ).toBeVisible();
+  const nav = header.getByRole("navigation", { name: "Main navigation" });
+  for (const name of [
+    "Services",
+    "Industries",
+    "Our work",
+    "About",
+    "Insights",
+  ])
+    await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+  await expect(header.getByRole("button", { name: "More" })).toHaveCount(0);
+  const footer = page.locator("footer");
+  for (const name of ["Partners", "Careers", "KINT Intelligence"]) {
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveCount(0);
+    await expect(footer.getByRole("link", { name, exact: true })).toBeVisible();
   }
-  for (const name of ["Partners", "Careers"]) {
-    await expect(
-      page.locator("footer").getByRole("link", { name, exact: true }),
-    ).toHaveCount(0);
-  }
-  await page.keyboard.press("Escape");
-  await expect(more).toBeFocused();
-  await expect(more).toHaveAttribute("aria-expanded", "false");
-  await more.click();
-  await header.getByRole("link", { name: /^Partners/ }).click();
+  await footer.getByRole("link", { name: "Partners", exact: true }).click();
   await expect(page).toHaveURL(/\/partners$/);
-  await expect(more).toHaveAttribute("aria-expanded", "false");
   await page.setViewportSize({ width: 390, height: 844 });
   await header.getByRole("button", { name: "Menu", exact: true }).click();
-  await more.click();
-  await page.screenshot({ path: ".qa/header-more-mobile.png" });
-  await header.getByRole("link", { name: /^Careers/ }).click();
-  await expect(page).toHaveURL(/\/careers$/);
+  await page.screenshot({ path: ".qa/header-menu-mobile.png" });
+  await nav.getByRole("link", { name: "Our work", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects$/);
   await expect(
     header.getByRole("button", { name: "Menu", exact: true }),
   ).toHaveAttribute("aria-expanded", "false");
@@ -55,7 +51,7 @@ test("cards fit their grids and align actions at mobile and desktop sizes", asyn
       await page.goto(route);
       await page.evaluate(() => document.fonts.ready);
       const images = page.locator(
-        ".topic-list img,.insight-grid img,.grid-4 img,.grid-3 img",
+        ".topic-list img,.insight-grid img,.grid-4 img,.hero-photo",
       );
       await images.evaluateAll((elements) =>
         elements.forEach((element) => {
@@ -86,7 +82,7 @@ test("cards fit their grids and align actions at mobile and desktop sizes", asyn
       const issues = await page.evaluate(() => {
         const problems: string[] = [];
         for (const grid of document.querySelectorAll(
-          ".topic-list,.insight-grid,.grid-3,.grid-4",
+          ".topic-list,.insight-grid,.grid-3,.grid-4,.work-grid,.service-groups",
         )) {
           const cards = Array.from(grid.children).filter((el) =>
             el.matches(".topic-link,.insight-item,.card"),
@@ -109,7 +105,7 @@ test("cards fit their grids and align actions at mobile and desktop sizes", asyn
               .querySelector(".text-link,.card-footer")
               ?.getBoundingClientRect(),
           );
-          if (grid.matches(".insight-grid,.grid-3")) {
+          if (grid.matches(".insight-grid,.grid-3,.work-grid")) {
             // Actions line up across each visual row of cards.
             const actionRows = new Map<number, number[]>();
             cards.forEach((card, index) => {

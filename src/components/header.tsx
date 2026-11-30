@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { company, navigation, companyNavigation } from "@/data/site";
+import { company, navigation } from "@/data/site";
 import { Arrow } from "./ui";
 import { Icon } from "./icons";
 
@@ -31,16 +31,13 @@ export function Wordmark({ className = "wordmark" }: { className?: string }) {
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
   const [overHero, setOverHero] = useState(pathname === "/");
   const [scrolled, setScrolled] = useState(false);
-  const moreRef = useRef<HTMLButtonElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const headerRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     setOpen(false);
-    setMoreOpen(false);
     const hero = document.querySelector(".hero");
     const update = () => {
       const headerHeight = headerRef.current?.offsetHeight ?? 76;
@@ -59,22 +56,14 @@ export function Header() {
   }, [pathname]);
 
   useEffect(() => {
-    if (!open && !moreOpen) return;
+    if (!open) return;
     function onKey(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
-      if (moreOpen) {
-        setMoreOpen(false);
-        moreRef.current?.focus();
-      } else {
-        setOpen(false);
-        toggleRef.current?.focus();
-      }
+      setOpen(false);
+      toggleRef.current?.focus();
     }
     function outside(event: PointerEvent) {
-      if (!headerRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-        setMoreOpen(false);
-      }
+      if (!headerRef.current?.contains(event.target as Node)) setOpen(false);
     }
     window.addEventListener("keydown", onKey);
     window.addEventListener("pointerdown", outside);
@@ -82,12 +71,9 @@ export function Header() {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("pointerdown", outside);
     };
-  }, [open, moreOpen]);
+  }, [open]);
 
-  const close = () => {
-    setOpen(false);
-    setMoreOpen(false);
-  };
+  const close = () => setOpen(false);
 
   return (
     <header
@@ -114,51 +100,6 @@ export function Header() {
               {item.label}
             </Link>
           ))}
-          <div
-            className="header-more"
-            onBlur={(event) => {
-              if (
-                !event.currentTarget.contains(
-                  event.relatedTarget as Node | null,
-                )
-              )
-                setMoreOpen(false);
-            }}
-          >
-            <button
-              ref={moreRef}
-              type="button"
-              className="header-more-toggle"
-              aria-expanded={moreOpen}
-              aria-controls="company-navigation"
-              data-active={companyNavigation.some((item) =>
-                pathname.startsWith(item.href),
-              )}
-              onClick={() => setMoreOpen(!moreOpen)}
-            >
-              Company
-              <Icon name="chevron" className="chevron" />
-            </button>
-            <div
-              className="header-more-links"
-              id="company-navigation"
-              hidden={!moreOpen}
-            >
-              {companyNavigation.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={
-                    pathname.startsWith(item.href) ? "page" : undefined
-                  }
-                  onClick={close}
-                >
-                  {item.label}
-                  <small>{item.note}</small>
-                </Link>
-              ))}
-            </div>
-          </div>
           <div className="header-actions">
             <a
               href={company.accountsUrl}
@@ -185,10 +126,7 @@ export function Header() {
           aria-controls="main-navigation"
           aria-expanded={open}
           aria-label={open ? "Close" : "Menu"}
-          onClick={() => {
-            setOpen(!open);
-            setMoreOpen(false);
-          }}
+          onClick={() => setOpen(!open)}
         >
           <span className="menu-label">{open ? "Close" : "Menu"}</span>
           <span

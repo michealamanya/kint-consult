@@ -660,15 +660,6 @@ body:has(.hero) {
   background: linear-gradient(180deg, transparent, rgb(18 17 14 / 0.8));
   pointer-events: none;
 }
-.neural-background {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  width: 100%;
-  height: 100%;
-  opacity: 0.4;
-  pointer-events: none;
-}
 .hero-layout {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
@@ -2592,4 +2583,170 @@ textarea:focus {
   .insight-item:hover .brand-visual img {
     transform: none;
   }
+}
+
+/* ---------- Photo hero ---------- */
+
+.hero-photo-hero {
+  min-height: min(92vh, 860px);
+  display: flex;
+  align-items: center;
+  background: var(--night);
+}
+.hero-photo-hero > .container {
+  position: relative;
+  z-index: 1;
+}
+.hero-photo {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 60% 40%;
+  animation: hero-zoom 18s ease-out both;
+}
+.hero-photo-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(12 11 9 / 0.92) 0%,
+      rgb(12 11 9 / 0.78) 45%,
+      rgb(12 11 9 / 0.35) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgb(12 11 9 / 0.4),
+      transparent 30%,
+      rgb(12 11 9 / 0.6)
+    );
+}
+.hero-photo-hero .hero-copy {
+  max-width: 760px;
+}
+.hero-photo-hero .hero-copy h1 {
+  max-width: 20ch;
+}
+.hero-photo-hero .hero-lead {
+  color: rgb(245 240 230 / 0.82);
+}
+@keyframes hero-zoom {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+/* ---------- Service groups (home) ---------- */
+
+.services-section .service-groups {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  align-items: stretch;
+}
+.service-group ul {
+  display: grid;
+  margin-top: 14px;
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.service-group li a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 15.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  transition:
+    color var(--fast) ease,
+    padding var(--fast) var(--ease);
+}
+.service-group li a:hover {
+  padding-left: 6px;
+  color: var(--gold-deep);
+}
+.service-group li a .arrow {
+  width: 16px;
+  height: 16px;
+  color: var(--gold-deep);
+}
+
+/* ---------- Our work ---------- */
+
+.work-monogram {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 10px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--ink), var(--ink-2));
+  color: var(--gold-bright);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.work-card h3 {
+  font-size: clamp(22px, 2vw, 26px);
+}
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+}
+.tag-list li {
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.work-card .card-footer {
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+/* ---------- Spotlight visual / how we work ---------- */
+
+.spotlight-visual {
+  position: relative;
+  padding: 24px 24px 0;
+}
+.how-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 1080px) {
+  .services-section .service-groups {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .how-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hero-photo-hero {
+    min-height: auto;
+  }
+}
+@media (max-width: 720px) {
+  .hero-photo-hero::before {
+    background: linear-gradient(
+      180deg,
+      rgb(12 11 9 / 0.75),
+      rgb(12 11 9 / 0.9)
+    );
+  }
+  .spotlight-visual {
+    padding: 0;
+  }
+}
+.hero-photo-hero .hero-copy h1 {
+  max-width: 22ch;
+  font-size: clamp(38px, 4.4vw, 60px);
 }
