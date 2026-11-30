@@ -1,54 +1,38 @@
+import Image from "next/image";
 import Link from "next/link";
-import { industries, solutions, intelligenceAreas } from "@/data/site";
+import { industries, solutions } from "@/data/site";
+import { sectorImages } from "@/data/sector-images";
 import { Arrow, Button, Container, Eyebrow } from "./ui";
-import { DataFlow } from "./data-flow";
-import { InsightList } from "./insight-list";
-import { BrandVisual, ConnectionVisual } from "./brand-visual";
-import { NeuralBackground } from "./neural-background";
+import { BrandVisual } from "./brand-visual";
 
 export function Hero() {
   return (
-    <section className="hero">
-      <NeuralBackground />
+    <section className="hero hero-photo-hero">
+      <Image
+        src={sectorImages.energy.src}
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        className="hero-photo"
+      />
       <Container>
         <div className="hero-layout">
           <div className="hero-copy">
-            <Eyebrow light>KINT Consult Limited</Eyebrow>
+            <Eyebrow light>KINT Consult · Kampala, Uganda</Eyebrow>
             <h1>
-              <span>Industrial intelligence.</span>
-              <em>Digital transformation.</em>
+              Business systems, research and advisory for Uganda’s energy and
+              industrial companies.
             </h1>
-            <p>Connected systems. Clearer data. Better industrial decisions.</p>
+            <p>
+              We set up Odoo, Microsoft 365 and websites, and help firms win
+              work in the oil, gas and mining supply chain.
+            </p>
             <div className="hero-actions">
-              <Button href="#what-we-do">Explore KINT</Button>
-              <Link href="/contact" className="button hero-contact-button">
-                Let’s talk
-                <Arrow diagonal />
+              <Button href="/contact">Book a call</Button>
+              <Link href="#services" className="text-link hero-services-link">
+                See our services
               </Link>
-            </div>
-            <nav
-              className="hero-specialisms"
-              aria-label="Explore current solutions"
-            >
-              <Link href="/solutions/business-advisory">
-                Advisory <Arrow diagonal />
-              </Link>
-              <Link href="/solutions/market-opportunity">
-                Market intelligence <Arrow diagonal />
-              </Link>
-              <Link href="/partners">
-                Partner with KINT <Arrow diagonal />
-              </Link>
-            </nav>
-            <div className="hero-footnote">
-              <span className="small-cross" aria-hidden="true">
-                +
-              </span>
-              <span>
-                Enterprise technology today.
-                <br />
-                KINT Intelligence is in development.
-              </span>
             </div>
           </div>
         </div>
@@ -57,36 +41,118 @@ export function Hero() {
   );
 }
 
-export function Positioning() {
+const serviceGroups = [
+  {
+    title: "Digital systems",
+    summary: "Business systems set up, connected and supported.",
+    slugs: [
+      "erp-odoo",
+      "cloud-infrastructure",
+      "software-platforms",
+      "automation-reporting",
+      "ai-data",
+      "cybersecurity-governance",
+    ],
+  },
+  {
+    title: "Research and advisory",
+    summary: "Evidence and plans for your next commercial step.",
+    slugs: [
+      "market-opportunity",
+      "feasibility-research",
+      "local-content-compliance",
+      "supplier-investor-readiness",
+      "business-advisory",
+    ],
+  },
+  {
+    title: "Data and registry services",
+    summary: "Organised information your team can maintain and use.",
+    slugs: ["data-registry"],
+  },
+];
+
+export function ServicesSection() {
   return (
-    <section className="positioning">
+    <section className="services-section" id="services">
       <Container>
-        <div className="positioning-grid">
+        <div className="section-heading">
           <div>
-            <Eyebrow>Uganda & the wider African economy</Eyebrow>
-            <h2>
-              Industry meets
-              <br />
-              <em>digital capability.</em>
-            </h2>
-            <p className="positioning-summary">
-              We connect industrial understanding, practical research and
-              digital capability.
-            </p>
-            <ul className="positioning-reasons">
-              <li>Questions grounded in your business.</li>
-              <li>Research with traceable sources.</li>
-              <li>Scope and outcomes agreed before delivery.</li>
-            </ul>
-            <Link href="/about" className="text-link">
-              Meet KINT
-              <Arrow diagonal />
-            </Link>
-            <Link href="/projects" className="text-link">
-              Our project approach <Arrow diagonal />
-            </Link>
+            <Eyebrow>Services</Eyebrow>
+            <h2>Three ways we help.</h2>
           </div>
-          <ConnectionVisual />
+          <Link href="/solutions" className="text-link">
+            All services
+            <Arrow diagonal />
+          </Link>
+        </div>
+        <div className="service-groups">
+          {serviceGroups.map((group) => (
+            <article className="service-group" key={group.title}>
+              <h3>{group.title}</h3>
+              <p>{group.summary}</p>
+              <ul>
+                {group.slugs.map((slug) => {
+                  const item = solutions.find((entry) => entry.slug === slug);
+                  if (!item) return null;
+                  return (
+                    <li key={slug}>
+                      <Link href={`/solutions/${slug}`}>
+                        {item.title}
+                        <Arrow diagonal />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
+
+const work = [
+  {
+    client: "ADAL Energies",
+    summary: "Website, Microsoft 365 and Odoo.",
+    href: "https://adalenergies.com",
+    site: "adalenergies.com",
+  },
+  {
+    client: "NatGas Uganda",
+    summary: "Company website.",
+    href: "https://natgasuganda.com",
+    site: "natgasuganda.com",
+  },
+];
+
+export function WorkSection() {
+  return (
+    <section className="work-section">
+      <Container>
+        <div className="section-heading">
+          <div>
+            <Eyebrow>Our work</Eyebrow>
+            <h2>Recent projects.</h2>
+          </div>
+          <Link href="/projects" className="text-link">
+            How we run projects
+            <Arrow diagonal />
+          </Link>
+        </div>
+        <div className="work-grid">
+          {work.map((item) => (
+            <article className="work-card" key={item.client}>
+              <h3>{item.client}</h3>
+              <p>{item.summary}</p>
+              <a href={item.href} className="text-link">
+                {item.site}
+                <Arrow diagonal />
+              </a>
+            </article>
+          ))}
         </div>
       </Container>
     </section>
@@ -153,200 +219,35 @@ export function IndustriesSection() {
   );
 }
 
-export function SolutionsSection() {
-  return (
-    <section className="solutions-section" id="what-we-do">
-      <Container>
-        <div className="solutions-layout">
-          <div className="solutions-intro">
-            <Eyebrow>What we do / Current services</Eyebrow>
-            <h2>
-              The systems behind
-              <br />
-              <em>better operations.</em>
-            </h2>
-            <p>
-              Research, advisory and technology that move your business forward.
-            </p>
-            <Button href="/solutions" variant="secondary">
-              Explore our solutions
-            </Button>
-            <div className="capability-note">
-              <span>IMPLEMENTATION & INTEGRATION</span>
-              <p>
-                Odoo · Microsoft 365 · Cloud systems
-                <br />
-                Business automation · Data reporting
-              </p>
-            </div>
-          </div>
-          <div className="solution-index">
-            {solutions
-              .filter(
-                (item) => item.featured || item.slug === "software-platforms",
-              )
-              .map((item, index) => (
-                <Link
-                  href={`/solutions/${item.slug}`}
-                  className="solution-row"
-                  key={item.slug}
-                >
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <div>
-                    <h3>{item.title}</h3>
-                  </div>
-                  <Arrow diagonal />
-                </Link>
-              ))}
-          </div>
-        </div>
-      </Container>
-    </section>
-  );
-}
+const steps = [
+  {
+    title: "Scope",
+    text: "We agree the problem, the deliverables and the outcomes before work starts.",
+  },
+  {
+    title: "Deliver",
+    text: "We build, research or advise, with a review at each milestone.",
+  },
+  {
+    title: "Support",
+    text: "We train your team and stay on hand after handover.",
+  },
+];
 
-export function IntelligenceSection() {
+export function HowWeWorkSection() {
   return (
-    <section className="intelligence-section">
+    <section className="how-section">
       <Container>
-        <div className="intelligence-heading">
-          <Eyebrow light>The next chapter / KINT Intelligence</Eyebrow>
-          <span className="status-tag">
-            <span />
-            In development
-          </span>
-        </div>
-        <div className="intelligence-layout">
-          <div>
-            <h2>
-              From information
-              <br />
-              to <em>industrial intelligence.</em>
-            </h2>
-            <p>
-              Companies. Suppliers. Projects. Markets.
-              <br />A connected view of the industrial economy.
-            </p>
-            <Button href="/intelligence" variant="light">
-              Explore KINT Intelligence
-            </Button>
-          </div>
-          <div className="intelligence-detail">
-            <BrandVisual kind="intelligence" />
-            <p>
-              Structured industry data. AI-assisted research. Human judgement.
-            </p>
-            <div className="intelligence-topics">
-              {intelligenceAreas.map((area) => (
-                <Link href={`/intelligence/${area.slug}`} key={area.slug}>
-                  {area.title}
-                  <Arrow diagonal />
-                </Link>
-              ))}
-            </div>
-            <p className="development-note">
-              In development. Not yet commercially available.
-            </p>
-          </div>
-        </div>
-      </Container>
-    </section>
-  );
-}
-
-export function DataSection() {
-  return (
-    <section className="data-section">
-      <Container>
-        <div className="section-heading">
-          <div>
-            <Eyebrow>Our approach</Eyebrow>
-            <h2>From data to decisions.</h2>
-          </div>
-          <p className="heading-description">
-            A clear path from source to action.
-          </p>
-        </div>
-        <DataFlow />
-        <p className="section-note">
-          Our development framework. Traceable sources. Human judgement.
-        </p>
-      </Container>
-    </section>
-  );
-}
-
-export function CapabilitySection() {
-  return (
-    <section className="capability-section">
-      <Container>
-        <div className="section-heading">
-          <div>
-            <Eyebrow>Digital transformation in practice</Eyebrow>
-            <h2>
-              Connect the daily work.
-              <br />
-              Build a clearer view.
-            </h2>
-          </div>
-          <p className="heading-description">Built around your team.</p>
-        </div>
-        <div className="capability-grid">
-          <article>
-            <span className="index-label">01 / CONNECT</span>
-            <BrandVisual kind="erp" />
-            <h3>One connected business.</h3>
-            <p>Finance, procurement and inventory in sync.</p>
-            <Link href="/solutions/erp-odoo" className="text-link">
-              ERP & Odoo
-              <Arrow diagonal />
-            </Link>
-          </article>
-          <article>
-            <span className="index-label">02 / SEE</span>
-            <BrandVisual kind="reporting" />
-            <h3>See what matters.</h3>
-            <p>Clear dashboards. Less manual reporting.</p>
-            <Link href="/solutions/automation-reporting" className="text-link">
-              Automation & reporting
-              <Arrow diagonal />
-            </Link>
-          </article>
-          <article>
-            <span className="index-label">03 / BUILD</span>
-            <BrandVisual kind="cloud" />
-            <h3>A dependable foundation.</h3>
-            <p>Cloud, Microsoft 365 and secure access.</p>
-            <Link href="/solutions/cloud-infrastructure" className="text-link">
-              Cloud & infrastructure
-              <Arrow diagonal />
-            </Link>
-          </article>
-        </div>
-      </Container>
-    </section>
-  );
-}
-
-export function InsightsSection() {
-  return (
-    <section className="insights-section">
-      <Container>
-        <div className="section-heading">
-          <div>
-            <Eyebrow>Perspectives from KINT</Eyebrow>
-            <h2>
-              Ideas with an
-              <br />
-              <em>operational perspective.</em>
-            </h2>
-          </div>
-          <Link href="/insights" className="text-link">
-            All insights
-            <Arrow diagonal />
-          </Link>
-        </div>
-        <InsightList />
+        <h2>How we work.</h2>
+        <ol className="how-steps">
+          {steps.map((step, index) => (
+            <li key={step.title}>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
       </Container>
     </section>
   );

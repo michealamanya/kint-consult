@@ -1,6 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
-import { company, navigation, industries } from "@/data/site";
+import {
+  company,
+  navigation,
+  companyNavigation,
+  industries,
+} from "@/data/site";
 import { Container, Arrow } from "./ui";
 
 export function Footer() {
@@ -23,9 +28,9 @@ export function Footer() {
               />
             </Link>
             <p>
-              Industry. Technology.
+              Business systems, research
               <br />
-              Intelligence.
+              and advisory.
             </p>
             <span className="footer-focus">
               A focus on Uganda. A wider African outlook.
@@ -33,7 +38,7 @@ export function Footer() {
           </div>
           <div>
             <h2>Explore KINT</h2>
-            {navigation.map((item) => (
+            {[...navigation, ...companyNavigation].map((item) => (
               <Link key={item.href} href={item.href}>
                 {item.label}
               </Link>
@@ -50,9 +55,9 @@ export function Footer() {
           <div className="footer-connect">
             <h2>Start a conversation</h2>
             <p>
-              Enterprise systems, data
+              Tell us what you need.
               <br />
-              and your next stage of growth.
+              Book a call or send a message.
             </p>
             <Link href="/contact">
               Contact KINT
@@ -70,7 +75,7 @@ export function Footer() {
         </div>
         <div className="footer-bottom">
           <p>© {new Date().getFullYear()} KINT Consult Limited</p>
-          <span>Industrial intelligence. Digital transformation.</span>
+          <span>Business systems, research and advisory.</span>
           <nav aria-label="Legal information" className="legal-links">
             <Link href="/privacy">Privacy</Link>
             <Link href="/cookies">Cookies</Link>
