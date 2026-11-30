@@ -1,63 +1,50 @@
 import Link from "next/link";
-import Image from "next/image";
-import { company, navigation, industries } from "@/data/site";
+import {
+  company,
+  navigation,
+  companyNavigation,
+  industries,
+} from "@/data/site";
 import { Container, Arrow } from "./ui";
+import { Wordmark } from "./header";
 
 export function Footer() {
+  const explore = [...navigation, ...companyNavigation].filter(
+    (item) => !["/partners", "/careers"].includes(item.href),
+  );
   return (
     <footer className="site-footer">
       <Container>
         <div className="footer-top">
           <div className="footer-brand">
-            <Link
-              href="/"
-              className="footer-wordmark"
-              aria-label="KINT Consult home"
-            >
-              <Image
-                src="/images/kint-logo.jpg"
-                alt="KINT"
-                width={120}
-                height={80}
-                className="footer-logo"
-              />
-            </Link>
+            <Wordmark className="footer-wordmark" />
             <p>
-              Industry. Technology.
-              <br />
-              Intelligence.
+              Business systems, research and advisory for Uganda’s energy,
+              petroleum and industrial companies.
             </p>
-            <span className="footer-focus">
-              A focus on Uganda. A wider African outlook.
-            </span>
           </div>
           <div>
-            <h2>Explore KINT</h2>
-            {navigation.map((item) => (
-              <Link key={item.href} href={item.href}>
-                {item.label}
-              </Link>
-            ))}
+            <h2>Explore</h2>
+            <ul className="footer-links">
+              {explore.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href}>{item.label}</Link>
+                </li>
+              ))}
+            </ul>
           </div>
           <div>
-            <h2>Our sectors</h2>
-            {industries.map((item) => (
-              <Link key={item.slug} href={`/industries/${item.slug}`}>
-                {item.title}
-              </Link>
-            ))}
+            <h2>Industries</h2>
+            <ul className="footer-links">
+              {industries.map((item) => (
+                <li key={item.slug}>
+                  <Link href={`/industries/${item.slug}`}>{item.title}</Link>
+                </li>
+              ))}
+            </ul>
           </div>
           <div className="footer-connect">
-            <h2>Start a conversation</h2>
-            <p>
-              Enterprise systems, data
-              <br />
-              and your next stage of growth.
-            </p>
-            <Link href="/contact">
-              Contact KINT
-              <Arrow diagonal />
-            </Link>
+            <h2>Get in touch</h2>
             {company.email && (
               <a href={`mailto:${company.email}`}>{company.email}</a>
             )}
@@ -66,11 +53,16 @@ export function Footer() {
                 {company.phone}
               </a>
             )}
+            {company.address && <p>{company.address}</p>}
+            <a href={company.accountsUrl}>KINT Accounts sign in</a>
+            <Link href="/contact" className="button button-primary">
+              Contact KINT
+              <Arrow />
+            </Link>
           </div>
         </div>
         <div className="footer-bottom">
           <p>© {new Date().getFullYear()} KINT Consult Limited</p>
-          <span>Industrial intelligence. Digital transformation.</span>
           <nav aria-label="Legal information" className="legal-links">
             <Link href="/privacy">Privacy</Link>
             <Link href="/cookies">Cookies</Link>

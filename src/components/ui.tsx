@@ -13,14 +13,14 @@ export function Arrow({
   return (
     <svg
       aria-hidden="true"
-      className={`arrow ${className}`}
+      className={`arrow ${diagonal ? "arrow-diagonal" : ""} ${className}`}
       viewBox="0 0 24 24"
       fill="none"
     >
       <path
-        d={diagonal ? "M6 18 18 6M6 6h12v12" : "M4 12h15m-6-6 6 6-6 6"}
+        d={diagonal ? "M7 17 17 7M8 7h9v9" : "M5 12h14m-6-6 6 6-6 6"}
         stroke="currentColor"
-        strokeWidth="1.5"
+        strokeWidth="1.8"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -44,7 +44,7 @@ export function Button({
 }: {
   href: string;
   children: ReactNode;
-  variant?: "primary" | "secondary" | "light";
+  variant?: "primary" | "secondary" | "light" | "dark" | "ghost";
   className?: string;
 }) {
   return (
@@ -128,28 +128,28 @@ export function ContactCta() {
   return (
     <section className="contact-cta">
       <Container>
-        <div>
-          <Eyebrow light>Discuss your next step</Eyebrow>
-          <h2>
-            A business question.
-            <br />
-            <em>A practical starting point.</em>
-          </h2>
-        </div>
-        <div className="cta-side">
-          <p>
-            Tell us what needs to work better.
-            <br />
-            We’ll explore how technology and data can help.
-          </p>
-          <Button href="/contact" variant="light">
-            Discuss your project
-          </Button>
-          <div className="cta-contact-links" aria-label="Direct contact">
-            <a href={`mailto:${company.email}`}>{company.email}</a>
-            <a href={`tel:${company.phone.replace(/[^+\d]/g, "")}`}>
-              {company.phone}
-            </a>
+        <div className="cta-panel" data-reveal>
+          <div>
+            <Eyebrow light>Start a conversation</Eyebrow>
+            <h2>
+              Have a system to fix or a decision to make?{" "}
+              <em>Let’s talk it through.</em>
+            </h2>
+          </div>
+          <div className="cta-side">
+            <p>
+              Tell us what needs to work better. We’ll come back with a clear
+              scope, timeline and next step.
+            </p>
+            <Button href="/contact" variant="primary">
+              Start a project
+            </Button>
+            <div className="cta-contact-links" aria-label="Direct contact">
+              <a href={`mailto:${company.email}`}>{company.email}</a>
+              <a href={`tel:${company.phone.replace(/[^+\d]/g, "")}`}>
+                {company.phone}
+              </a>
+            </div>
           </div>
         </div>
       </Container>

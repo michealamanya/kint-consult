@@ -13,20 +13,58 @@ export const company = {
   // TODO: verified registered address, registration number, leadership and social URLs.
   socialLinks: [] as { label: string; url: string }[],
   platformUrl: null as string | null,
+  accountsUrl:
+    process.env.NEXT_PUBLIC_ACCOUNTS_URL || "https://accounts.kintconsult.com",
 };
 
 export const navigation = [
-  { label: "About", href: "/about" },
+  { label: "Services", href: "/solutions" },
   { label: "Industries", href: "/industries" },
-  { label: "Solutions", href: "/solutions" },
-  { label: "KINT Intelligence", href: "/intelligence" },
+  { label: "KINT Accounts", href: "/kint-accounts" },
   { label: "Insights", href: "/insights" },
 ];
 
 export const companyNavigation = [
-  { label: "Projects", href: "/projects" },
-  { label: "Partners", href: "/partners" },
-  { label: "Careers", href: "/careers" },
+  { label: "About", href: "/about", note: "Who we are and how we work" },
+  {
+    label: "KINT Intelligence",
+    href: "/intelligence",
+    note: "Our industrial data programme",
+  },
+  { label: "Partners", href: "/partners", note: "Collaborate with KINT" },
+  { label: "Careers", href: "/careers", note: "Work with us" },
+];
+
+/** Service groups shown on the homepage and the services page. */
+export const serviceGroups = [
+  {
+    id: "digital",
+    title: "Digital systems",
+    description:
+      "ERP, cloud and software that connect finance, operations and reporting.",
+    slugs: [
+      "erp-odoo",
+      "software-platforms",
+      "cloud-infrastructure",
+      "automation-reporting",
+      "cybersecurity-governance",
+      "ai-data",
+    ],
+  },
+  {
+    id: "advisory",
+    title: "Advisory & research",
+    description:
+      "Evidence, market insight and readiness support for industrial businesses.",
+    slugs: [
+      "business-advisory",
+      "market-opportunity",
+      "supplier-investor-readiness",
+      "local-content-compliance",
+      "feasibility-research",
+      "data-registry",
+    ],
+  },
 ];
 
 export type Topic = {
@@ -189,6 +227,7 @@ export const enquiryAreas = [
   "Automation & reporting",
   "Cybersecurity & governance",
   "Industrial intelligence",
+  "KINT Accounts",
   "General enquiry",
 ];
 

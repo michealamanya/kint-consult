@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { settle } from "./settle";
 import AxeBuilder from "@axe-core/playwright";
 
 test("homepage, desktop navigation and accessibility", async ({
@@ -30,16 +31,18 @@ test("homepage, desktop navigation and accessibility", async ({
     expect((await icon.body()).byteLength).toBeGreaterThan(800);
   }
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Industrial intelligence.",
+    "Systems and insight",
   );
   await expect(page.locator(".neural-background")).toBeVisible();
   await expect(page.locator(".neural-background")).toHaveAttribute(
     "data-ready",
     "true",
   );
-  await expect(page.locator(".hero-footnote")).toContainText(
-    "KINT Intelligence is in development.",
-  );
+  await expect(
+    page.locator(".site-header").getByRole("link", {
+      name: "Sign in to KINT Accounts",
+    }),
+  ).toHaveAttribute("href", "https://accounts.kintconsult.com");
   await expect(
     page
       .locator(".contact-cta")
@@ -52,20 +55,22 @@ test("homepage, desktop navigation and accessibility", async ({
   await page.screenshot({ path: ".qa/home-desktop.png", fullPage: true });
   await page.screenshot({ path: ".qa/hero-desktop.png" });
   await page
-    .locator(".capability-section")
-    .screenshot({ path: ".qa/capabilities-desktop.png" });
-  const audit = await new AxeBuilder({ page })
+    .locator(".service-groups")
+    .screenshot({ path: ".qa/services-desktop.png" });
+  const audit = await new AxeBuilder({ page: await settle(page) })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(audit.violations).toEqual([]);
-  await page.getByRole("link", { name: "Explore KINT", exact: true }).click();
+  await page
+    .getByRole("link", { name: "Explore services", exact: true })
+    .click();
   await expect(page).toHaveURL(/#what-we-do$/);
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Solutions", exact: true })
+    .getByRole("link", { name: "Services", exact: true })
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Advisory, intelligence",
+    "Digital systems and advisory",
   );
   await page
     .getByRole("link", { name: /ERP & Odoo/ })
@@ -92,24 +97,20 @@ test("mobile navigation, focus, layout and intelligence status", async ({
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await page.screenshot({ path: ".qa/home-mobile.png", fullPage: true });
   await page.screenshot({ path: ".qa/hero-mobile.png" });
-  await page.locator(".capability-section").screenshot({
-    path: ".qa/capabilities-mobile.png",
+  await page.locator("#what-we-do").screenshot({
+    path: ".qa/services-mobile.png",
     // Keep fixed navigation out of this tall section-only capture.
     style: ".site-header, .skip-link { visibility: hidden !important; }",
   });
-  await page
-    .locator(".data-section")
-    .screenshot({ path: ".qa/data-flow-mobile.png" });
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
   await toggle.click();
-  await page
-    .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "KINT Intelligence" })
-    .click();
+  const nav = page.getByRole("navigation", { name: "Main navigation" });
+  await nav.getByRole("button", { name: "Company" }).click();
+  await nav.getByRole("link", { name: /^KINT Intelligence/ }).click();
   await expect(
     page.getByText("In development", { exact: true }).first(),
   ).toBeVisible();
@@ -118,7 +119,7 @@ test("mobile navigation, focus, layout and intelligence status", async ({
   );
   expect(
     (
-      await new AxeBuilder({ page })
+      await new AxeBuilder({ page: await settle(page) })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
         .analyze()
     ).violations,
@@ -152,7 +153,7 @@ test("contact validates and saves an honest local draft", async ({ page }) => {
   );
   expect(
     (
-      await new AxeBuilder({ page })
+      await new AxeBuilder({ page: await settle(page) })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
         .analyze()
     ).violations,
@@ -261,7 +262,23 @@ test("narrow screens have no horizontal overflow", async ({ page }) => {
         [...document.querySelectorAll("body *")]
           .filter((element) => {
             const bounds = element.getBoundingClientRect();
-            return bounds.right > innerWidth + 1 && bounds.width > 0;
+            if (!(bounds.right > innerWidth + 1 && bounds.width > 0))
+              return false;
+            // Content deliberately clipped by a container (marquees, cropped
+            // media) cannot cause page scrolling.
+            for (
+              let parent = element.parentElement;
+              parent && parent !== document.body;
+              parent = parent.parentElement
+            ) {
+              const style = getComputedStyle(parent);
+              if (
+                ["hidden", "clip"].includes(style.overflowX) &&
+                parent.getBoundingClientRect().right <= innerWidth + 1
+              )
+                return false;
+            }
+            return true;
           })
           .map((element) => ({
             tag: element.tagName,
@@ -270,11 +287,17 @@ test("narrow screens have no horizontal overflow", async ({ page }) => {
           })),
       );
       expect(overflow, `${path} at ${width}px`).toEqual([]);
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        `${path} scrolls sideways at ${width}px`,
+      ).toBe(true);
     }
   }
 });
 
-test("layout grows with large screens and reflows on resize", async ({
+test("layout stays centred and readable on large screens and reflows on resize", async ({
   page,
 }) => {
   test.setTimeout(90000);
@@ -284,11 +307,15 @@ test("layout grows with large screens and reflows on resize", async ({
     await page.setViewportSize({ width, height: 1080 });
     await page.evaluate(() => document.fonts.ready);
     const container = await page.locator(".hero > .container").boundingBox();
-    expect(container!.width).toBeGreaterThan(width * 0.85);
-    expect(container!.width).toBeGreaterThan(previousWidth);
+    // Content keeps a comfortable measure and stays centred on wide screens.
+    expect(container!.width).toBeLessThanOrEqual(1340);
+    expect(container!.width).toBeGreaterThanOrEqual(previousWidth);
+    expect(Math.abs(container!.x * 2 + container!.width - width)).toBeLessThan(
+      4,
+    );
     previousWidth = container!.width;
-    const diagram = await page.locator(".connection-visual").boundingBox();
-    expect(diagram!.width).toBeGreaterThan(container!.width * 0.4);
+    const visual = await page.locator(".hero-visual").boundingBox();
+    expect(visual!.width).toBeGreaterThan(container!.width * 0.35);
     for (const path of [
       "/",
       "/industries",
@@ -305,8 +332,8 @@ test("layout grows with large screens and reflows on resize", async ({
           .boundingBox();
         expect(
           article!.width,
-          "insight article fills its fluid container",
-        ).toBeGreaterThan(frame!.width * 0.95);
+          "insight article keeps a readable line length",
+        ).toBeLessThanOrEqual(Math.min(800, frame!.width));
       }
       expect(
         await page.evaluate(
@@ -329,14 +356,13 @@ test("layout grows with large screens and reflows on resize", async ({
   expect(copy!.width).toBeLessThanOrEqual(hero!.width);
 });
 
-test("clay theme accessibility across core and detail pages", async ({
-  page,
-}) => {
+test("theme accessibility across core and detail pages", async ({ page }) => {
   test.setTimeout(90000);
   for (const path of [
     "/about",
     "/industries",
     "/solutions",
+    "/kint-accounts",
     "/insights",
     "/privacy",
     "/industries/petroleum",
@@ -349,7 +375,7 @@ test("clay theme accessibility across core and detail pages", async ({
     if (["/about", "/solutions", "/insights"].includes(path)) {
       await page.screenshot({ path: `.qa/clay-${path.slice(1)}.png` });
     }
-    const audit = await new AxeBuilder({ page })
+    const audit = await new AxeBuilder({ page: await settle(page) })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
     expect(
@@ -404,28 +430,28 @@ test("gold hover and keyboard states retain accessible contrast", async ({
 }) => {
   test.setTimeout(90000);
   await page.goto("/");
-  const primary = page.getByRole("link", { name: "Explore KINT", exact: true });
+  const primary = page.locator(".hero .button-primary");
   await primary.hover();
   await page.waitForTimeout(250);
   await page.screenshot({ path: ".qa/gold-hover-hero.png" });
   for (const locator of [
     primary,
-    page.locator(".intelligence-topics a").first(),
-    page.locator(".capability-grid article:first-child a"),
+    page.locator(".service-groups .card").first(),
+    page.locator(".spotlight .button-primary"),
   ]) {
     await locator.hover();
     await page.waitForTimeout(250);
-    const audit = await new AxeBuilder({ page })
+    const audit = await new AxeBuilder({ page: await settle(page) })
       .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
       .analyze();
     expect(audit.violations).toEqual([]);
   }
   await page.goto("/solutions");
-  const topic = page.locator(".topic-link").first();
+  const topic = page.locator(".topic-card").first();
   await topic.hover();
   expect(
     (
-      await new AxeBuilder({ page })
+      await new AxeBuilder({ page: await settle(page) })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
         .analyze()
     ).violations,
@@ -437,7 +463,7 @@ test("gold hover and keyboard states retain accessible contrast", async ({
   await page.keyboard.press("Tab");
   expect(
     (
-      await new AxeBuilder({ page })
+      await new AxeBuilder({ page: await settle(page) })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
         .analyze()
     ).violations,

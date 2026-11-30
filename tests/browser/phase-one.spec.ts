@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { settle } from "./settle";
 import AxeBuilder from "@axe-core/playwright";
 
 test.setTimeout(90000);
@@ -59,7 +60,7 @@ test("advisory content, accessible filters, safe empty pages and disabled editor
   await page.goto("/insights");
   expect(
     (
-      await new AxeBuilder({ page })
+      await new AxeBuilder({ page: await settle(page) })
         .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
         .analyze()
     ).violations,

@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { settle } from "./settle";
 
 test.setTimeout(90000);
 
@@ -7,11 +8,15 @@ test("secondary pages are in the header with keyboard and mobile access", async 
 }) => {
   await page.goto("/");
   const header = page.locator(".site-header");
-  const more = header.getByRole("button", { name: "More", exact: true });
+  const more = header.getByRole("button", { name: "Company", exact: true });
   await more.click();
   await page.screenshot({ path: ".qa/header-more-desktop.png" });
-  for (const name of ["Projects", "Partners", "Careers"]) {
-    await expect(header.getByRole("link", { name, exact: true })).toBeVisible();
+  for (const name of ["About", "KINT Intelligence", "Partners", "Careers"]) {
+    await expect(
+      header.getByRole("link", { name: new RegExp(`^${name}`) }),
+    ).toBeVisible();
+  }
+  for (const name of ["Partners", "Careers"]) {
     await expect(
       page.locator("footer").getByRole("link", { name, exact: true }),
     ).toHaveCount(0);
@@ -20,14 +25,14 @@ test("secondary pages are in the header with keyboard and mobile access", async 
   await expect(more).toBeFocused();
   await expect(more).toHaveAttribute("aria-expanded", "false");
   await more.click();
-  await header.getByRole("link", { name: "Partners", exact: true }).click();
+  await header.getByRole("link", { name: /^Partners/ }).click();
   await expect(page).toHaveURL(/\/partners$/);
   await expect(more).toHaveAttribute("aria-expanded", "false");
   await page.setViewportSize({ width: 390, height: 844 });
   await header.getByRole("button", { name: "Menu", exact: true }).click();
   await more.click();
   await page.screenshot({ path: ".qa/header-more-mobile.png" });
-  await header.getByRole("link", { name: "Careers", exact: true }).click();
+  await header.getByRole("link", { name: /^Careers/ }).click();
   await expect(page).toHaveURL(/\/careers$/);
   await expect(
     header.getByRole("button", { name: "Menu", exact: true }),
@@ -50,7 +55,7 @@ test("cards fit their grids and align actions at mobile and desktop sizes", asyn
       await page.goto(route);
       await page.evaluate(() => document.fonts.ready);
       const images = page.locator(
-        ".topic-list img,.insight-grid img,.capability-grid img,.sector-index img,.intelligence-detail img",
+        ".topic-list img,.insight-grid img,.grid-4 img,.grid-3 img",
       );
       await images.evaluateAll((elements) =>
         elements.forEach((element) => {
@@ -77,13 +82,14 @@ test("cards fit their grids and align actions at mobile and desktop sizes", asyn
           },
         )
         .toEqual([]);
+      await settle(page);
       const issues = await page.evaluate(() => {
         const problems: string[] = [];
         for (const grid of document.querySelectorAll(
-          ".topic-list,.insight-grid,.capability-grid,.sector-index",
+          ".topic-list,.insight-grid,.grid-3,.grid-4",
         )) {
           const cards = Array.from(grid.children).filter((el) =>
-            el.matches(".topic-link,.insight-item,article,.sector-item"),
+            el.matches(".topic-link,.insight-item,.card"),
           );
           const rows = new Map<number, number[]>();
           for (const card of cards) {
@@ -99,20 +105,25 @@ test("cards fit their grids and align actions at mobile and desktop sizes", asyn
             if (Math.max(...heights) - Math.min(...heights) > 2)
               problems.push("Unequal card heights in a row");
           const actions = cards.map((card) =>
-            card.querySelector(".text-link")?.getBoundingClientRect(),
+            card
+              .querySelector(".text-link,.card-footer")
+              ?.getBoundingClientRect(),
           );
-          if (
-            grid.matches(".insight-grid,.capability-grid") &&
-            cards.length > 1 &&
-            Math.abs(
-              cards[0].getBoundingClientRect().top -
-                cards[1].getBoundingClientRect().top,
-            ) < 2 &&
-            actions.every(Boolean)
-          ) {
-            const bottoms = actions.map((rect) => rect!.bottom);
-            if (Math.max(...bottoms) - Math.min(...bottoms) > 2)
-              problems.push("Card actions are misaligned");
+          if (grid.matches(".insight-grid,.grid-3")) {
+            // Actions line up across each visual row of cards.
+            const actionRows = new Map<number, number[]>();
+            cards.forEach((card, index) => {
+              const action = actions[index];
+              if (!action) return;
+              const key = Math.round(card.getBoundingClientRect().top);
+              actionRows.set(key, [
+                ...(actionRows.get(key) || []),
+                action.bottom,
+              ]);
+            });
+            for (const bottoms of actionRows.values())
+              if (Math.max(...bottoms) - Math.min(...bottoms) > 2)
+                problems.push("Card actions are misaligned");
           }
         }
         return problems;
@@ -123,7 +134,7 @@ test("cards fit their grids and align actions at mobile and desktop sizes", asyn
         (route === "/solutions" || route === "/insights")
       ) {
         await page
-          .locator(route === "/solutions" ? ".topic-link" : ".insight-item")
+          .locator(route === "/solutions" ? ".topic-card" : ".insight-item")
           .first()
           .screenshot({
             path: `.qa/final-${route.slice(1)}-card-${width}.png`,

@@ -59,14 +59,12 @@ export default async function SolutionPage({
     <>
       <PageIntro
         label={
-          developing
-            ? "In development / Industrial intelligence"
-            : "Solutions / Current service"
+          developing ? "In development / Industrial intelligence" : "Services"
         }
         title={item.title}
         description={item.description}
         crumbs={[
-          { label: "Solutions", href: "/solutions" },
+          { label: "Services", href: "/solutions" },
           { label: item.title, href: `/solutions/${slug}` },
         ]}
       />

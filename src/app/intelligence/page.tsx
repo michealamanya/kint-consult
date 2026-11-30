@@ -97,35 +97,38 @@ export default function IntelligencePage() {
           </div>
         </Container>
       </section>
-      <section className="data-section">
+      <section className="data-section section">
         <Container>
-          <Eyebrow>A connected foundation</Eyebrow>
-          <h2>From data to decisions.</h2>
+          <div className="section-heading">
+            <div>
+              <Eyebrow>A connected foundation</Eyebrow>
+              <h2>From data to decisions.</h2>
+            </div>
+          </div>
           <DataFlow />
         </Container>
       </section>
       <section className="contact-cta">
         <Container>
-          <div>
-            <Eyebrow light>Industrial research & collaboration</Eyebrow>
-            <h2>
-              Help shape the
-              <br />
-              <em>questions worth answering.</em>
-            </h2>
-          </div>
-          <div className="cta-side">
-            <p>
-              Discuss sector information needs,
-              <br />
-              research priorities or potential collaboration.
-            </p>
-            <Button
-              href="/contact?area=Industrial%20intelligence"
-              variant="light"
-            >
-              Discuss the direction
-            </Button>
+          <div className="cta-panel" data-reveal>
+            <div>
+              <Eyebrow light>Industrial research & collaboration</Eyebrow>
+              <h2>
+                Help shape the
+                <br />
+                <em>questions worth answering.</em>
+              </h2>
+            </div>
+            <div className="cta-side">
+              <p>
+                Discuss sector information needs,
+                <br />
+                research priorities or potential collaboration.
+              </p>
+              <Button href="/contact?area=Industrial%20intelligence">
+                Discuss the direction
+              </Button>
+            </div>
           </div>
         </Container>
       </section>

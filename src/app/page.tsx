@@ -1,41 +1,38 @@
 import {
   Hero,
-  Positioning,
+  TechStrip,
+  ServicesSection,
+  AccountsSpotlight,
   IndustriesSection,
-  SolutionsSection,
-  IntelligenceSection,
-  DataSection,
-  CapabilitySection,
+  ProcessSection,
   InsightsSection,
 } from "@/components/home-sections";
 import { ContactCta, JsonLd } from "@/components/ui";
 import { pageMetadata, pageSchema } from "@/lib/seo";
 
+const description =
+  "KINT Consult helps energy, petroleum and mining businesses in Uganda with Odoo ERP, Microsoft 365, cloud, reporting, market research and advisory, and runs the KINT Accounts finance platform.";
+
 export const metadata = pageMetadata(
-  "Industrial Intelligence & Digital Transformation",
-  "KINT Consult brings industrial advisory, market research, business readiness and digital solutions to Uganda and the wider African economy.",
+  "Business Systems, Research & Advisory in Uganda",
+  description,
   "/",
 );
 export const revalidate = 60;
+
 export default function Home() {
   return (
     <>
       <Hero />
-      <Positioning />
+      <TechStrip />
+      <ServicesSection />
+      <AccountsSpotlight />
       <IndustriesSection />
-      <SolutionsSection />
-      <CapabilitySection />
-      <IntelligenceSection />
-      <DataSection />
+      <ProcessSection />
       <InsightsSection />
+      <div className="section-spacer" />
       <ContactCta />
-      <JsonLd
-        data={pageSchema(
-          "KINT Consult",
-          "/",
-          "Industrial intelligence, enterprise technology and digital transformation.",
-        )}
-      />
+      <JsonLd data={pageSchema("KINT Consult", "/", description)} />
     </>
   );
 }

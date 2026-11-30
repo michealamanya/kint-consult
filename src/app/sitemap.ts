@@ -16,6 +16,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/about",
     "/industries",
     "/solutions",
+    "/kint-accounts",
     "/intelligence",
     "/insights",
     "/contact",
