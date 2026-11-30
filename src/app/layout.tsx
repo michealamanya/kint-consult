@@ -7,6 +7,7 @@ import "./typography.css";
 import "./visuals.css";
 import "./responsive.css";
 import "./hero-motion.css";
+import "./home.css";
 import { Header } from "@/components/header";
 import { Analytics } from "@/components/analytics";
 import { Footer } from "@/components/footer";
@@ -16,7 +17,7 @@ import { company } from "@/data/site";
 export const metadata: Metadata = {
   metadataBase: new URL(company.url),
   title: {
-    default: "KINT Consult | Industrial Intelligence & Digital Transformation",
+    default: "KINT Consult | Business Systems, Research & Advisory",
     template: "%s | KINT Consult",
   },
   description: company.description,

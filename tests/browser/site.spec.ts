@@ -30,16 +30,15 @@ test("homepage, desktop navigation and accessibility", async ({
     expect((await icon.body()).byteLength).toBeGreaterThan(800);
   }
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Industrial intelligence.",
+    "Business systems, research and advisory",
   );
-  await expect(page.locator(".neural-background")).toBeVisible();
-  await expect(page.locator(".neural-background")).toHaveAttribute(
-    "data-ready",
-    "true",
-  );
-  await expect(page.locator(".hero-footnote")).toContainText(
-    "KINT Intelligence is in development.",
-  );
+  await expect(page.locator(".hero-photo")).toBeVisible();
+  await expect(page.locator(".hero")).not.toContainText("in development");
+  await expect(
+    page
+      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("link", { name: "KINT Intelligence" }),
+  ).toHaveCount(0);
   await expect(
     page
       .locator(".contact-cta")
@@ -52,17 +51,19 @@ test("homepage, desktop navigation and accessibility", async ({
   await page.screenshot({ path: ".qa/home-desktop.png", fullPage: true });
   await page.screenshot({ path: ".qa/hero-desktop.png" });
   await page
-    .locator(".capability-section")
-    .screenshot({ path: ".qa/capabilities-desktop.png" });
+    .locator(".services-section")
+    .screenshot({ path: ".qa/services-desktop.png" });
   const audit = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
     .analyze();
   expect(audit.violations).toEqual([]);
-  await page.getByRole("link", { name: "Explore KINT", exact: true }).click();
-  await expect(page).toHaveURL(/#what-we-do$/);
+  await page
+    .getByRole("link", { name: "See our services", exact: true })
+    .click();
+  await expect(page).toHaveURL(/#services$/);
   await page
     .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "Solutions", exact: true })
+    .getByRole("link", { name: "Services", exact: true })
     .click();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Advisory, intelligence",
@@ -92,23 +93,22 @@ test("mobile navigation, focus, layout and intelligence status", async ({
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await page.screenshot({ path: ".qa/home-mobile.png", fullPage: true });
   await page.screenshot({ path: ".qa/hero-mobile.png" });
-  await page.locator(".capability-section").screenshot({
-    path: ".qa/capabilities-mobile.png",
+  await page.locator(".services-section").screenshot({
+    path: ".qa/services-mobile.png",
     // Keep fixed navigation out of this tall section-only capture.
     style: ".site-header, .skip-link { visibility: hidden !important; }",
   });
   await page
-    .locator(".data-section")
-    .screenshot({ path: ".qa/data-flow-mobile.png" });
+    .locator(".how-section")
+    .screenshot({ path: ".qa/how-we-work-mobile.png" });
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   ).toBe(true);
-  await toggle.click();
   await page
-    .getByRole("navigation", { name: "Main navigation" })
-    .getByRole("link", { name: "KINT Intelligence" })
+    .locator("footer")
+    .getByRole("link", { name: "KINT Intelligence", exact: true })
     .click();
   await expect(
     page.getByText("In development", { exact: true }).first(),
@@ -287,8 +287,8 @@ test("layout grows with large screens and reflows on resize", async ({
     expect(container!.width).toBeGreaterThan(width * 0.85);
     expect(container!.width).toBeGreaterThan(previousWidth);
     previousWidth = container!.width;
-    const diagram = await page.locator(".connection-visual").boundingBox();
-    expect(diagram!.width).toBeGreaterThan(container!.width * 0.4);
+    const services = await page.locator(".service-groups").boundingBox();
+    expect(services!.width).toBeGreaterThan(container!.width * 0.9);
     for (const path of [
       "/",
       "/industries",
@@ -365,53 +365,21 @@ test("clay theme accessibility across core and detail pages", async ({
   }
 });
 
-test("neural background keeps running and respects reduced motion", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const canvas = page.locator(".neural-background");
-  await expect(canvas).toHaveAttribute("data-ready", "true");
-  await expect(
-    page.getByRole("button", { name: /background animation/i }),
-  ).toHaveCount(0);
-  await page.waitForTimeout(5500);
-  await expect(canvas).toHaveAttribute("data-state", "running");
-  const pixels = () =>
-    canvas.evaluate((element) => (element as HTMLCanvasElement).toDataURL());
-  const moving = await pixels();
-  await page.waitForTimeout(250);
-  expect(
-    moving !== (await pixels()),
-    "network continues moving after five seconds",
-  ).toBe(true);
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await expect(canvas).toHaveAttribute("data-state", "paused");
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(canvas).toHaveAttribute("data-state", "running");
-  await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
-  await page.evaluate(() => document.fonts.ready);
-  await expect(canvas).toHaveAttribute("data-state", "reduced");
-  const still = await pixels();
-  await page.waitForTimeout(250);
-  expect(still === (await pixels()), "reduced-motion network stays still").toBe(
-    true,
-  );
-});
-
 test("gold hover and keyboard states retain accessible contrast", async ({
   page,
 }) => {
   test.setTimeout(90000);
   await page.goto("/");
-  const primary = page.getByRole("link", { name: "Explore KINT", exact: true });
+  const primary = page
+    .locator(".hero")
+    .getByRole("link", { name: "Book a call" });
   await primary.hover();
   await page.waitForTimeout(250);
   await page.screenshot({ path: ".qa/gold-hover-hero.png" });
   for (const locator of [
     primary,
-    page.locator(".intelligence-topics a").first(),
-    page.locator(".capability-grid article:first-child a"),
+    page.locator(".service-group li a").first(),
+    page.locator(".work-card a").first(),
   ]) {
     await locator.hover();
     await page.waitForTimeout(250);

@@ -1,19 +1,16 @@
 import {
   Hero,
-  Positioning,
+  ServicesSection,
+  WorkSection,
   IndustriesSection,
-  SolutionsSection,
-  IntelligenceSection,
-  DataSection,
-  CapabilitySection,
-  InsightsSection,
+  HowWeWorkSection,
 } from "@/components/home-sections";
 import { ContactCta, JsonLd } from "@/components/ui";
 import { pageMetadata, pageSchema } from "@/lib/seo";
 
 export const metadata = pageMetadata(
-  "Industrial Intelligence & Digital Transformation",
-  "KINT Consult brings industrial advisory, market research, business readiness and digital solutions to Uganda and the wider African economy.",
+  "Business Systems, Research & Advisory",
+  "KINT Consult sets up business systems and provides research and advisory for energy and industrial companies in Uganda.",
   "/",
 );
 export const revalidate = 60;
@@ -21,19 +18,16 @@ export default function Home() {
   return (
     <>
       <Hero />
-      <Positioning />
+      <ServicesSection />
+      <WorkSection />
       <IndustriesSection />
-      <SolutionsSection />
-      <CapabilitySection />
-      <IntelligenceSection />
-      <DataSection />
-      <InsightsSection />
+      <HowWeWorkSection />
       <ContactCta />
       <JsonLd
         data={pageSchema(
           "KINT Consult",
           "/",
-          "Industrial intelligence, enterprise technology and digital transformation.",
+          "Business systems, research and advisory for energy and industrial companies in Uganda.",
         )}
       />
     </>

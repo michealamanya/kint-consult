@@ -16,17 +16,19 @@ export const company = {
 };
 
 export const navigation = [
-  { label: "About", href: "/about" },
+  { label: "Services", href: "/solutions" },
   { label: "Industries", href: "/industries" },
-  { label: "Solutions", href: "/solutions" },
-  { label: "KINT Intelligence", href: "/intelligence" },
+  { label: "Our work", href: "/projects" },
+  { label: "About", href: "/about" },
   { label: "Insights", href: "/insights" },
 ];
 
+// Secondary pages live in the footer. KINT Intelligence stays off the main
+// menu until it launches.
 export const companyNavigation = [
-  { label: "Projects", href: "/projects" },
   { label: "Partners", href: "/partners" },
   { label: "Careers", href: "/careers" },
+  { label: "KINT Intelligence", href: "/intelligence" },
 ];
 
 export type Topic = {

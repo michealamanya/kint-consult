@@ -27,8 +27,12 @@ test("header hydrates with current labels on initial load and navigation", async
   await header.getByRole("button", { name: "Menu", exact: true }).click();
   await expect(header.getByRole("navigation")).toBeVisible();
   expect(errors).toEqual([]);
-  await header.getByRole("button", { name: "More", exact: true }).click();
-  await header.getByRole("link", { name: "Partners", exact: true }).click();
+  await header.getByRole("link", { name: "Our work", exact: true }).click();
+  await expect(page).toHaveURL(/\/projects$/, { timeout: 30000 });
+  await page
+    .locator("footer")
+    .getByRole("link", { name: "Partners", exact: true })
+    .click();
   await expect(page).toHaveURL(/\/partners$/, {timeout:30000});
   await page.reload();
   await expect(header.locator(".header-contact")).toHaveText("Contact");
