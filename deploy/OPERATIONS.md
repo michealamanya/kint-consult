@@ -24,7 +24,9 @@ deployment: no server SSH credentials or deployment target were supplied.
    access to the sending mailbox using your Exchange administrator's approved
    application access controls. Do not grant directory or mailbox read permissions
    just to send enquiries.
-2. Set `M365_TENANT_ID`, `M365_CLIENT_ID`, `M365_CLIENT_SECRET`,
+2. Set `M365_TENANT_ID`, `M365_CLIENT_ID` and either `M365_CLIENT_SECRET` or,
+   preferably, `M365_CERTIFICATE_PATH` and `M365_PRIVATE_KEY_PATH` (PEM files,
+   the same certificate method KINT Accounts uses), plus
    `M365_SENDER=admin@kintconsult.com` and
    `CONTACT_RECIPIENT=admin@kintconsult.com` in the server's protected environment
    file. Confirm that this mailbox actually exists and is monitored. A public

@@ -89,3 +89,70 @@ test("configured webhook receives the same reference and rejects failure", async
     /not configured/,
   );
 });
+
+test("certificate credentials authenticate with a signed client assertion", async () => {
+  const { createPublicKey, verify } = await import("node:crypto");
+  const { readFileSync, mkdtempSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { join } = await import("node:path");
+  const { execFileSync } = await import("node:child_process");
+  // A throwaway self-signed certificate, generated per run and never committed.
+  const dir = mkdtempSync(join(tmpdir(), "kint-graph-"));
+  const certPath = join(dir, "cert.pem");
+  const keyPath = join(dir, "key.pem");
+  execFileSync(
+    "openssl",
+    [
+      "req",
+      "-x509",
+      "-newkey",
+      "rsa:2048",
+      "-nodes",
+      "-keyout",
+      keyPath,
+      "-out",
+      certPath,
+      "-days",
+      "1",
+      "-subj",
+      "/CN=kint-test",
+    ],
+    { stdio: "ignore" },
+  );
+  const certEnv = {
+    ...env,
+    M365_CLIENT_SECRET: "",
+    M365_CERTIFICATE_PATH: certPath,
+    M365_PRIVATE_KEY_PATH: keyPath,
+  };
+  assert.equal(graphReady(certEnv), true);
+  const requests = [];
+  await deliverEnquiry(enquiry, certEnv, async (url, options) => {
+    requests.push({ url, options });
+    return requests.length === 1
+      ? new Response(JSON.stringify({ access_token: "test-token" }))
+      : new Response(null, { status: 202 });
+  });
+  const form = new URLSearchParams(requests[0].options.body);
+  assert.equal(form.get("client_secret"), null);
+  assert.equal(
+    form.get("client_assertion_type"),
+    "urn:ietf:params:oauth:client-assertion-type:jwt-bearer",
+  );
+  const [header, payload, signature] = form.get("client_assertion").split(".");
+  const head = JSON.parse(Buffer.from(header, "base64url"));
+  const claims = JSON.parse(Buffer.from(payload, "base64url"));
+  assert.equal(head.alg, "PS256");
+  assert.ok(head["x5t#S256"]);
+  assert.equal(claims.iss, env.M365_CLIENT_ID);
+  assert.match(claims.aud, new RegExp(env.M365_TENANT_ID));
+  const key = createPublicKey(readFileSync(certEnv.M365_CERTIFICATE_PATH));
+  assert.ok(
+    verify(
+      "sha256",
+      Buffer.from(`${header}.${payload}`),
+      { key, padding: 6, saltLength: 32 },
+      Buffer.from(signature, "base64url"),
+    ),
+  );
+});
