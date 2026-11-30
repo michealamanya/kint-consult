@@ -185,13 +185,13 @@ export function SolutionsSection() {
               .filter(
                 (item) => item.featured || item.slug === "software-platforms",
               )
-              .map((item) => (
+              .map((item, index) => (
                 <Link
                   href={`/solutions/${item.slug}`}
                   className="solution-row"
                   key={item.slug}
                 >
-                  <span>{item.label}</span>
+                  <span>{String(index + 1).padStart(2, "0")}</span>
                   <div>
                     <h3>{item.title}</h3>
                   </div>
